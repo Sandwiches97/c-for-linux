@@ -3,6 +3,33 @@
 #加载系统函数库
 [ -f /etc/init.d/functions ] && source /etc/init.d/functions
 
+#################### 函数定义 ####################
+
+# 自定义action函数，实现通用action功能
+success() {
+	echo -en "\\033[60G[\\033[1;32m  OK  \\033[0;39m]\r"
+	return 0
+}
+
+failure() {
+	local rc=$?
+	echo -en "\\033[60G[\\033[1;31mFAILED\\033[0;39m]\r"
+	[ -x /bin/plymouth ] && /bin/plymouth --details
+	return $rc
+}
+
+action() {
+	local STRING rc
+
+	STRING=$1
+	echo -n "$STRING "
+	shift
+	"$@" && success $"$STRING" || failure $"$STRING"
+	rc=$?
+	echo
+	return $rc
+}
+
 # 判断命令是否正常执行 函数
 if_success() {
 	if [ $? -eq 0 ]; then
@@ -13,11 +40,11 @@ if_success() {
 	fi
 }
 
-Server_Dir=$(cd $(dirname "${BASH_SOURCE[0]}") && pwd)
+Server_Dir="/home/rose/Softwares/c-for-linux"
 Conf_Dir="$Server_Dir/conf"
 Temp_Dir="$Server_Dir/temp"
 Log_Dir="$Server_Dir/logs"
-URL='更改为你的clash订阅地址'
+URL=''
 
 # 临时取消环境变量
 unset http_proxy
@@ -44,5 +71,6 @@ Text4="服务启动失败！"
 if_success $Text3 $Text4
 
 # 添加环境变量
-echo -e "export http_proxy=http://127.0.0.1:7890\nexport https_proxy=http://127.0.0.1:7890" > /etc/profile.d/clash.sh
-echo -e "系统代理http_proxy/https_proxy设置成功，请在当前窗口执行以下命令加载环境变量:\n\nsource /etc/profile.d/clash.sh\n"
+echo "export http_proxy=http://127.0.0.1:7890"
+echo "export https_proxy=http://127.0.0.1:7890" #> /etc/profile.d/clash.sh
+echo "系统代理http_proxy/https_proxy设置成功，请在当前窗口执行以下命令加载环境变量:\n\nsource /etc/profile.d/clash.sh\n"
